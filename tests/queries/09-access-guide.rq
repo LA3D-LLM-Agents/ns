@@ -1,0 +1,4 @@
+PREFIX eco: <https://la3d-llm-agents.github.io/ns/eco#>
+PREFIX ex: <urn:eco:example:>
+PREFIX dct: <http://purl.org/dc/terms/>
+ASK { ex:wiki a eco:Bundle ; dct:abstract ?short ; dct:description ?full ; eco:hasAccessGuide ?guide . ?guide a eco:AccessGuide ; eco:documentURL ?address ; dct:format ?format ; dct:hasVersion ?version . FILTER NOT EXISTS { ex:wiki a eco:Agent } }

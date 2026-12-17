@@ -20,6 +20,8 @@
     "hasVisibility": "Classification facet; do not invent a grant or audience relationship.",
     "consumptionMode": "Controlled-vocabulary facet, queried in reverse without a new property.",
     "executionLocation": "Controlled-vocabulary facet, not a host or actor relation.",
-    "accessMechanism": "Controlled-vocabulary facet; reverse lookup is a normal predicate query."
+    "accessMechanism": "Controlled-vocabulary facet; reverse lookup is a normal predicate query.",
+    "hasAccessGuide": "A guide may be shared by several resources; reverse lookup is a normal predicate query.",
+    "capabilityRequiresAccess": "Access requirements are closed to public mechanism and target metadata; a reverse property on the requirement is deliberately not added."
   }
 }

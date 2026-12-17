@@ -1,0 +1,44 @@
+# The wiki named by the example agent card, described as a resource in its own
+# right. A card describes an agent; the wiki it uses has its own entry.
+# The short and full descriptions are real output of the wiki extraction method,
+# recorded in the catalog record below. The guide is the shared llm-wiki guide,
+# one guide for every Git-hosted llm-wiki, at its real commit.
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix eco: <https://la3d-llm-agents.github.io/ns/eco#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://github.com/chrissweet/llm-wiki-fabric/wiki> a eco:Bundle ;
+    rdfs:label "llm-wiki-fabric project wiki" ;
+    dcterms:identifier "chrissweet/llm-wiki-fabric-wiki" ;
+    dcterms:abstract "Research and engineering of a campus knowledge fabric for people and AI agents to discover and use independently maintained wikis, data services and research infrastructure through searchable descriptions, graph metadata, progressive access guidance and resource-specific authorization." ;
+    dcterms:description """The llm-wiki-fabric project develops a campus knowledge fabric for discovering, understanding and using research resources that remain with their providers. Its central question is how a researcher or an unfamiliar AI agent can move from a research need to a relevant resource, understand what it offers, and find a route to use it or request permission. The scope includes Git-hosted research wikis, databases, APIs, Model Context Protocol (MCP) services and external knowledge-graph networks, with a broader campus design encompassing facilities, instruments, software, reusable procedures, expertise, storage, computing and invocable agent services.
+
+The approach stores searchable prose descriptions alongside structural metadata in a graph catalog. Index-led reading of wikis and related pages identifies subjects, methods and objectives for discovery descriptions. RDF and JSON-LD represent resources, capabilities, relationships, provenance and access guidance; the current design direction extends the ECO ontology for these purposes. Competency questions frame the information the fabric should supply, and SHACL constraints check description structure. Resource-specific ontologies and schemas are linked for use at the source rather than copied into a common domain-knowledge model.
+
+Retrieval studies compare lexical BM25 ranking, local Nomic text embeddings and hybrid ranking over full descriptions. Comparisons and unfamiliar-consumer workflows examine relevance, paraphrase matching, unsuitable queries and the transition from discovery to use. Progressive disclosure through list_resources, describe_resource and access_resource connects brief search results to fuller descriptions and then to instructions, prerequisites and examples. A graph explorer supports navigation through resource relationships. Consumers use their own tools to read a wiki or query a service, without requiring a resident agent for every resource.
+
+The access design distinguishes public discovery, authenticated catalog curation and permissions enforced by each source. OAuth investigations examine human-delegated and application access, operation-specific permissions and attribution of agent sessions alongside authenticated users and clients. Comparisons with the Open Knowledge Network (OKN) and Cogitarelink inform discovery and linked guidance across heterogeneous systems. Planned campus workflows connect discovery to Globus Transfer and Compute for moving and processing laboratory data such as video. The objective is reusable infrastructure that helps people and agents assess suitability, navigate documentation and undertake authorized work while keeping resource data and operational control with their providers.""" ;
+    eco:hasVisibility eco:Public ;
+    eco:hasAccessGuide <urn:fabric:guide:llm-wiki> .
+
+<urn:fabric:guide:llm-wiki> a eco:AccessGuide ;
+    rdfs:label "Using an llm-wiki resource" ;
+    eco:documentURL "https://github.com/chrissweet/llm-wiki-fabric/blob/e8f68d14d01d8ba2f1c27d39fd1b7d2588545fc2/examples/resource-discovery/guides/llm-wiki.md"^^xsd:anyURI ;
+    dcterms:format "text/markdown" ;
+    dcterms:hasVersion "e8f68d14d01d8ba2f1c27d39fd1b7d2588545fc2" .
+
+<urn:fabric:record:chrissweet%2Fllm-wiki-fabric-wiki> a dcat:CatalogRecord ;
+    foaf:primaryTopic <https://github.com/chrissweet/llm-wiki-fabric/wiki> ;
+    dcterms:source <urn:fabric:source:chrissweet%2Fllm-wiki-fabric-wiki> ;
+    dcterms:conformsTo <urn:fabric:method:wiki-scientific-summary> ;
+    dcterms:modified "2026-12-17"^^xsd:date .
+
+<urn:fabric:source:chrissweet%2Fllm-wiki-fabric-wiki> a foaf:Document ;
+    dcterms:title "llm-wiki-fabric wiki, index-led selected reading" ;
+    dcterms:hasVersion "2d132de9219e3b6cb2b88ff4ddd99ee845dc4bf8" .
+
+<urn:fabric:method:wiki-scientific-summary> dcterms:title "wiki-scientific-summary" ;
+    dcterms:hasVersion "0.1" .
