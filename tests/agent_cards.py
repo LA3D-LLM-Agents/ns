@@ -15,6 +15,8 @@ E = Namespace("https://la3d-llm-agents.github.io/ns/eco#")
 schema = json.loads((ROOT / "examples/agent-card.schema.json").read_text())
 ontology = Graph().parse(ROOT / "eco.ttl")
 shapes = Graph().parse(ROOT / "eco-discovery-shapes.ttl")
+# A card describes an agent. The wiki it names is a resource with its own entry.
+wiki_resource = Graph().parse(ROOT / "examples/wiki-resource.ttl")
 
 
 def parse_card(text):
@@ -87,7 +89,9 @@ def materialize_inverses(graph):
     return result
 
 
-def conforms(graph):
+def conforms(graph, with_resource=True):
+    if with_resource:
+        graph = graph + wiki_resource
     return validate(graph, ont_graph=ontology, shacl_graph=shapes,
                     inference="rdfs", do_owl_imports=False)[0]
 
@@ -98,6 +102,8 @@ def main():
     assert (card, E.describesAgent, agent) not in graph
     graph = materialize_inverses(graph)
     assert conforms(graph)
+    # The card alone does not describe the wiki well enough to catalogue it.
+    assert not conforms(graph, with_resource=False)
     assert set(materialize_inverses(graph)) == set(graph)
     closure = graph + ontology
     DeductiveClosure(OWLRL_Semantics).expand(closure)

@@ -1,10 +1,10 @@
-# eco: discovery ontology — 0.3.0
+# eco: discovery ontology 0.4.0
 
 Canonical vocabulary: https://la3d-llm-agents.github.io/ns/eco.ttl
 
 Term namespace: `https://la3d-llm-agents.github.io/ns/eco#`
 
-Pinned release: https://la3d-llm-agents.github.io/ns/versions/0.3.0/eco.ttl
+Pinned release: https://la3d-llm-agents.github.io/ns/versions/0.4.0/eco.ttl
 
 This repository is the publishing source for the namespace. `eco` and `eco.ttl`
 are byte-identical aliases; release snapshots under `versions/` are immutable.
@@ -46,7 +46,7 @@ Legacy authority/visibility vocabulary is retained; no new policy is adopted her
 ## Validation profile
 
 - `eco-discovery-shapes.ttl`: the new discovery-only profile, also pinned under
-  `versions/0.3.0/`. Checks stable participant/capability IRIs, original capability
+  `versions/0.4.0/`. Checks stable participant/capability IRIs, original capability
   identifiers/providers, MCP transports and routes, semantic retrieval routes and
   ordinary prerequisite metadata. Named-tool entrypoints require an explicit MCP
   binding and execution location. Hosted URLs in this profile require HTTPS with
@@ -85,13 +85,64 @@ from main; local validation precedes release pushes.
 ## Adoption
 
 Updating this ontology does not alter deployed discovery snapshots. Consumers
-should pin 0.3.0 and migrate descriptor-to-RDF mappings explicitly, preserving
+should pin 0.4.0 and migrate descriptor-to-RDF mappings explicitly, preserving
 existing resource IDs, direct-access routing and client permission restrictions.
 Capability IDs and descriptions should come from the publisher; tags remain
 keywords. Advertising a capability is distinct from local connector support and
 per-user authorization. Do not equate a hosted resource with its publisher DID,
 or infer a live A2A endpoint from an agent card.
 
+
+## Resources, access guides and per-capability access (0.4.0)
+
+A wiki (`eco:Bundle`) or service (`eco:Connector`) is catalogued as a resource in
+its own right. Resources are what is found and used; agents are who finds and
+uses them. Agent cards and A2A do not apply to resources: a resource has no
+card, no skills and no agent of its own. It is described by a short description,
+a full description and an access guide, which a consumer reads in that order
+before going to the resource directly.
+
+The agent, card and A2A terms from 0.3.0 remain in the ontology for an actual
+advertised agent, and the card material below is kept for that purpose. An
+agent may use a wiki through `eco:hasKnowledgeBundle`, but the wiki has its own
+entry.
+
+Added terms:
+
+- `eco:AccessGuide` and `eco:hasAccessGuide`: the instructions for connecting to
+  a resource, described by label, `eco:documentURL`, `dct:format` and
+  `dct:hasVersion`. A guide lives with its resource and may be private.
+- `eco:capabilityRequiresAccess`: an access requirement for one capability, so a
+  resource can be open to read and restricted to modify.
+- `eco:OAuth` and `eco:RepositoryPermission`: two more access mechanisms.
+
+Added rules, in `eco-discovery-shapes.ttl`:
+
+- A Bundle or Connector has exactly one `dct:identifier`, one `dct:abstract`
+  (short description), one `dct:description` (full description), one access
+  guide and one description record, and is not also an `eco:Agent`.
+- A description record is a `dcat:CatalogRecord` whose `foaf:primaryTopic` is the
+  resource. It names each source the description was written from with its
+  revision (`dct:source`, `dct:hasVersion`), the method by name and version
+  (`dct:conformsTo`, with `dct:title` and `dct:hasVersion`) and the date
+  (`dct:modified`). The method need not be published. When the
+  source has moved on from the recorded revision, or the method has a newer
+  version, the description is due to be written again.
+- An access guide has a label, an https address, a format and a version.
+- `eco:capabilityRequiresAccess` goes from a capability to an access requirement.
+
+Changed from 0.3.0:
+
+- `eco:Connector` is described as "A service wrapping an external source". It was
+  "An agent wrapping an external source read-only".
+- `eco:accessTarget` may hold a scope. Its format accepts the 0.3.0 token form or
+  an https scope address with a plain host and simple path segments: no user,
+  port, query, fragment or percent-encoding. Whitespace is rejected explicitly.
+
+Entries valid under 0.3.0 that contain a Bundle or Connector do not conform to
+0.4.0 until the description, record and guide are added. `tests/discovery-example.ttl`
+and `examples/wiki-resource.ttl` show the new form. `tests/agent_cards.py`
+validates the example card together with the wiki's own resource entry.
 
 ## Agent cards and inverse relationships (0.3.0)
 

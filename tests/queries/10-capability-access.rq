@@ -1,0 +1,3 @@
+PREFIX eco: <https://la3d-llm-agents.github.io/ns/eco#>
+PREFIX ex: <urn:eco:example:>
+ASK { ex:wiki eco:hasVisibility eco:Public ; eco:hasCapability ex:explain, ex:modify . ex:modify eco:capabilityRequiresAccess ?req . ?req eco:accessMechanism eco:RepositoryPermission . FILTER NOT EXISTS { ex:explain eco:capabilityRequiresAccess ?any } }

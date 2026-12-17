@@ -1,17 +1,31 @@
 # Proposed mapping fixture, NOT a snapshot of the deployed fabric graph.
+# The wiki's short and full descriptions are real output of the wiki extraction
+# method, recorded in ex:wiki-record. The PAD and database descriptions are
+# hand-written placeholders, recorded as such. The wiki guide is the shared
+# llm-wiki guide at its real commit; the PAD and database guides are illustrative.
 @prefix ex: <urn:eco:example:> .
 @prefix eco: <https://la3d-llm-agents.github.io/ns/eco#> .
 @prefix dct: <http://purl.org/dc/terms/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
 
-ex:pad a eco:Connector ; rdfs:label "PAD" ; eco:consumptionMode eco:DirectAccess ;
-  eco:hasCapability ex:cards, ex:networks ; eco:hasService ex:pad-mcp, ex:pad-openapi ;
+ex:pad a eco:Connector ; rdfs:label "PAD" ; dct:identifier "pad" ; eco:consumptionMode eco:DirectAccess ;
+  dct:abstract "Paper analytical device cards, projects and neural networks." ;
+  dct:description "PAD holds images and records of paper analytical device cards, the projects they belong to and the neural networks trained on them. Queries are open; uploading images is restricted." ;
+  eco:hasVisibility eco:Public ; eco:hasAccessGuide ex:pad-guide ;
+  eco:hasCapability ex:cards, ex:networks, ex:upload ; eco:hasService ex:pad-mcp, ex:pad-openapi ;
   eco:hasOntology ex:pad-ontology .
 ex:cards a eco:Capability ; dct:identifier "pad-cards" ; rdfs:label "Cards" ;
   rdfs:comment "PAD Cards endpoints" ; eco:keyword "cards" ; eco:providedBy ex:pad .
 ex:networks a eco:Capability ; dct:identifier "pad-neural-networks" ; rdfs:label "Neural Networks" ;
   rdfs:comment "PAD Neural Networks endpoints" ; eco:keyword "neural", "networks" ; eco:providedBy ex:pad .
+ex:upload a eco:Capability ; dct:identifier "pad-upload" ; rdfs:label "Upload card images" ;
+  eco:providedBy ex:pad ; eco:capabilityRequiresAccess ex:upload-scope .
+ex:upload-scope a eco:AccessRequirement ; eco:accessMechanism eco:OAuth ; eco:accessTarget "images:upload" .
+ex:pad-guide a eco:AccessGuide ; rdfs:label "Using PAD" ; dct:format "text/markdown" ; dct:hasVersion "example-version" ;
+  eco:documentURL "https://github.com/example/pad/blob/main/ACCESS.md"^^xsd:anyURI .
 ex:pad-mcp a eco:MCPEndpoint ; eco:transport "streamable-http" ;
   eco:serviceURL "https://pad.crc.nd.edu/mcp"^^xsd:anyURI .
 ex:pad-openapi a eco:OpenAPI ; eco:serviceURL "https://pad.crc.nd.edu/openapi.json"^^xsd:anyURI .
@@ -19,10 +33,15 @@ ex:pad-ontology a eco:PublishedOntology ;
   eco:documentURL "https://pad.crc.nd.edu/ontology/ontology.ttl"^^xsd:anyURI ;
   eco:toolName "download_ontology" ; eco:invokedThrough ex:pad-mcp ; eco:executionLocation eco:ResourceSide .
 
-ex:database a eco:Connector ; rdfs:label "Rare-disease research database" ;
+ex:database a eco:Connector ; rdfs:label "Rare-disease research database" ; dct:identifier "rare-disease-db" ;
+  dct:abstract "Rare-disease publications and clinical trials in a research database." ;
+  dct:description "A PostgreSQL research database of rare-disease publications and clinical trials, read through a local connector after SSH and database login." ;
+  eco:hasAccessGuide ex:database-guide ;
   eco:consumptionMode eco:DirectAccess ; eco:hasService ex:local-direct ;
   eco:hasCapability ex:sql ; eco:hasSemanticEntrypoint ex:dictionary, ex:schema ;
   eco:requiresAccess ex:ssh, ex:db-login .
+ex:database-guide a eco:AccessGuide ; rdfs:label "Using the rare-disease database" ; dct:format "text/markdown" ;
+  dct:hasVersion "example-version" ; eco:documentURL "https://github.com/example/rare-disease/blob/main/ACCESS.md"^^xsd:anyURI .
 ex:sql a eco:Capability ; dct:identifier "sql-read" ; rdfs:label "Read research tables" ;
   eco:keyword "literature", "publications" ; eco:providedBy ex:database .
 ex:local-direct a eco:MCPEndpoint ; eco:transport "stdio" .
@@ -33,8 +52,36 @@ ex:schema a eco:LiveSchema ; eco:toolName "db_schema" ;
 ex:ssh a eco:AccessRequirement ; eco:accessMechanism eco:SSHAuthentication ; eco:accessTarget "fabric.crc.nd.edu" .
 ex:db-login a eco:AccessRequirement ; eco:accessMechanism eco:DatabaseAuthentication ; eco:accessTarget "raredisease" .
 
-ex:wiki a eco:Bundle ; rdfs:label "Fabric project wiki" ; eco:consumptionMode eco:CloneAndInvoke ;
-  eco:hasCapability ex:explain ; eco:hasService ex:clone .
+ex:wiki a eco:Bundle ; rdfs:label "Fabric project wiki" ; dct:identifier "fabric-wiki" ; eco:consumptionMode eco:CloneAndInvoke ;
+  dct:abstract "Research and engineering of a campus knowledge fabric for people and AI agents to discover and use independently maintained wikis, data services and research infrastructure through searchable descriptions, graph metadata, progressive access guidance and resource-specific authorization." ;
+  dct:description """The llm-wiki-fabric project develops a campus knowledge fabric for discovering, understanding and using research resources that remain with their providers. Its central question is how a researcher or an unfamiliar AI agent can move from a research need to a relevant resource, understand what it offers, and find a route to use it or request permission. The scope includes Git-hosted research wikis, databases, APIs, Model Context Protocol (MCP) services and external knowledge-graph networks, with a broader campus design encompassing facilities, instruments, software, reusable procedures, expertise, storage, computing and invocable agent services.
+
+The approach stores searchable prose descriptions alongside structural metadata in a graph catalog. Index-led reading of wikis and related pages identifies subjects, methods and objectives for discovery descriptions. RDF and JSON-LD represent resources, capabilities, relationships, provenance and access guidance; the current design direction extends the ECO ontology for these purposes. Competency questions frame the information the fabric should supply, and SHACL constraints check description structure. Resource-specific ontologies and schemas are linked for use at the source rather than copied into a common domain-knowledge model.
+
+Retrieval studies compare lexical BM25 ranking, local Nomic text embeddings and hybrid ranking over full descriptions. Comparisons and unfamiliar-consumer workflows examine relevance, paraphrase matching, unsuitable queries and the transition from discovery to use. Progressive disclosure through list_resources, describe_resource and access_resource connects brief search results to fuller descriptions and then to instructions, prerequisites and examples. A graph explorer supports navigation through resource relationships. Consumers use their own tools to read a wiki or query a service, without requiring a resident agent for every resource.
+
+The access design distinguishes public discovery, authenticated catalog curation and permissions enforced by each source. OAuth investigations examine human-delegated and application access, operation-specific permissions and attribution of agent sessions alongside authenticated users and clients. Comparisons with the Open Knowledge Network (OKN) and Cogitarelink inform discovery and linked guidance across heterogeneous systems. Planned campus workflows connect discovery to Globus Transfer and Compute for moving and processing laboratory data such as video. The objective is reusable infrastructure that helps people and agents assess suitability, navigate documentation and undertake authorized work while keeping resource data and operational control with their providers.""" ;
+  eco:hasVisibility eco:Public ; eco:hasAccessGuide ex:wiki-guide ;
+  eco:hasCapability ex:explain, ex:modify ; eco:hasService ex:clone .
+ex:wiki-record a dcat:CatalogRecord ; foaf:primaryTopic ex:wiki ; dct:source ex:wiki-source ;
+  dct:conformsTo ex:wiki-method ; dct:modified "2026-12-17"^^xsd:date .
+ex:wiki-source a foaf:Document ; dct:title "llm-wiki-fabric wiki, index-led selected reading" ;
+  dct:hasVersion "2d132de9219e3b6cb2b88ff4ddd99ee845dc4bf8" .
+ex:wiki-method dct:title "wiki-scientific-summary" ; dct:hasVersion "0.1" .
+ex:pad-record a dcat:CatalogRecord ; foaf:primaryTopic ex:pad ; dct:source ex:pad-source ;
+  dct:conformsTo ex:hand-written ; dct:modified "2026-12-17"^^xsd:date .
+ex:pad-source a foaf:Document ; dct:title "PAD tool list and documentation" ; dct:hasVersion "example-version" .
+ex:database-record a dcat:CatalogRecord ; foaf:primaryTopic ex:database ; dct:source ex:database-source ;
+  dct:conformsTo ex:hand-written ; dct:modified "2026-12-17"^^xsd:date .
+ex:database-source a foaf:Document ; dct:title "Rare-disease database schema" ; dct:hasVersion "example-version" .
+ex:hand-written dct:title "hand-written" ; dct:hasVersion "0.1" .
+ex:modify a eco:Capability ; dct:identifier "modify-wiki" ; rdfs:label "Modify wiki pages" ;
+  eco:providedBy ex:wiki ; eco:capabilityRequiresAccess ex:wiki-write .
+ex:wiki-write a eco:AccessRequirement ; eco:accessMechanism eco:RepositoryPermission ; eco:accessTarget "github.com" .
+# One shared guide serves every Git-hosted llm-wiki; its version is its commit.
+ex:wiki-guide a eco:AccessGuide ; rdfs:label "Using an llm-wiki resource" ; dct:format "text/markdown" ;
+  dct:hasVersion "e8f68d14d01d8ba2f1c27d39fd1b7d2588545fc2" ;
+  eco:documentURL "https://github.com/chrissweet/llm-wiki-fabric/blob/e8f68d14d01d8ba2f1c27d39fd1b7d2588545fc2/examples/resource-discovery/guides/llm-wiki.md"^^xsd:anyURI .
 ex:explain a eco:Capability ; dct:identifier "explain-fabric" ; rdfs:label "Explain the fabric" ; eco:providedBy ex:wiki .
 ex:clone a eco:CloneEndpoint ; eco:serviceURL "https://github.com/chrissweet/llm-wiki-fabric.wiki.git"^^xsd:anyURI .
 ex:agent a eco:Agent ; rdfs:label "Fabric project agent" ; dct:identifier "chrissweet/llm-wiki-fabric" ; eco:hasCard ex:card ; eco:hasKnowledgeBundle ex:wiki .

@@ -1,0 +1,126 @@
+# Version 0.4.0 discovery profile. Separate from legacy answer/maturity policy.
+@prefix eco: <https://la3d-llm-agents.github.io/ns/eco#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+eco:DiscoveryParticipantShape a sh:NodeShape ; sh:targetClass eco:Participant ;
+  sh:nodeKind sh:IRI ;
+  sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:minLength 1 ] ;
+  sh:property [ sh:path eco:hasCapability ; sh:class eco:Capability ] ;
+  sh:property [ sh:path eco:hasService ; sh:class eco:ServiceEndpoint ] ;
+  sh:property [ sh:path eco:hasSemanticEntrypoint ; sh:class eco:SemanticEntrypoint ] ;
+  sh:property [ sh:path eco:requiresAccess ; sh:class eco:AccessRequirement ] .
+
+eco:DiscoveryCapabilityShape a sh:NodeShape ; sh:targetClass eco:Capability ;
+  sh:nodeKind sh:IRI ;
+  sh:property [ sh:path dct:identifier ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ] ;
+  sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:minLength 1 ] ;
+  sh:property [ sh:path eco:providedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class eco:Participant ] ;
+  sh:property [ sh:path eco:keyword ; sh:datatype xsd:string ] .
+
+eco:DiscoveryURLShape a sh:PropertyShape ; sh:path eco:serviceURL ;
+  sh:maxCount 1 ; sh:datatype xsd:anyURI ;
+  sh:pattern "^https://[^/?#@]+(/[^?#]*)?$" ;
+  sh:message "Advertised network service URLs must use HTTPS without credentials, query or fragment." .
+eco:DiscoveryServiceShape a sh:NodeShape ; sh:targetClass eco:ServiceEndpoint ;
+  sh:property eco:DiscoveryURLShape .
+eco:DiscoveryMCPShape a sh:NodeShape ; sh:targetClass eco:MCPEndpoint ;
+  sh:property [ sh:path eco:transport ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ("streamable-http" "stdio") ] ;
+  sh:or (
+    [ sh:property [ sh:path eco:transport ; sh:hasValue "streamable-http" ] ;
+      sh:property [ sh:path eco:serviceURL ; sh:minCount 1 ] ]
+    [ sh:property [ sh:path eco:transport ; sh:hasValue "stdio" ] ;
+      sh:property [ sh:path eco:serviceURL ; sh:maxCount 0 ] ]
+  ) .
+
+eco:DiscoverySemanticShape a sh:NodeShape ; sh:targetClass eco:SemanticEntrypoint ;
+  sh:property [ sh:path eco:documentURL ; sh:maxCount 1 ; sh:datatype xsd:anyURI ; sh:pattern "^https://[^/?#@]+(/[^?#]*)?$" ] ;
+  sh:property [ sh:path eco:toolName ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:pattern "^[A-Za-z0-9_-]+$" ] ;
+  sh:property [ sh:path eco:invokedThrough ; sh:maxCount 1 ; sh:class eco:MCPEndpoint ] ;
+  sh:property [ sh:path eco:executionLocation ; sh:maxCount 1 ; sh:in (eco:ClientSide eco:ResourceSide) ] ;
+  sh:or (
+    [ sh:property [ sh:path eco:documentURL ; sh:minCount 1 ] ]
+    [ sh:property [ sh:path eco:toolName ; sh:minCount 1 ] ]
+  ) ;
+  sh:sparql [
+    sh:message "A stdio semantic tool must explicitly execute client-side." ;
+    sh:select """PREFIX eco: <https://la3d-llm-agents.github.io/ns/eco#>
+      SELECT $this WHERE { $this eco:toolName ?name ; eco:invokedThrough ?endpoint .
+        ?endpoint eco:transport "stdio" .
+        FILTER NOT EXISTS { $this eco:executionLocation eco:ClientSide } }"""
+  ] ;
+  sh:or (
+    [ sh:property [ sh:path eco:toolName ; sh:maxCount 0 ] ]
+    [ sh:property [ sh:path eco:invokedThrough ; sh:minCount 1 ] ;
+      sh:property [ sh:path eco:executionLocation ; sh:minCount 1 ] ]
+  ) .
+
+eco:DiscoveryAccessShape a sh:NodeShape ; sh:targetClass eco:AccessRequirement ;
+  sh:closed true ; sh:ignoredProperties (rdf:type rdfs:label rdfs:comment) ;
+  sh:property [ sh:path eco:requiredFor ; sh:class eco:Participant ] ;
+  sh:property [ sh:path eco:accessMechanism ; sh:minCount 1 ; sh:maxCount 1 ; sh:class eco:AccessMechanism ] ;
+  sh:property [ sh:path eco:accessTarget ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:pattern "^([A-Za-z0-9_.:-]+|https://[A-Za-z0-9.-]+(/[A-Za-z0-9_.~-]+)+)$" ; sh:not [ sh:pattern "\\s" ] ] ;
+  sh:message "Access prerequisites carry public mechanism/target metadata only, never credential values." .
+
+
+# Agent cards are publication documents, not service bindings.
+eco:DiscoveryAgentShape a sh:NodeShape ; sh:targetClass eco:Agent ;
+  sh:property [ sh:path dct:identifier ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+  sh:property [ sh:path eco:hasCard ; sh:minCount 1 ; sh:class eco:AgentCard ] ;
+  sh:property [ sh:path eco:hasKnowledgeBundle ; sh:class eco:Bundle ] .
+eco:DiscoveryCardShape a sh:NodeShape ; sh:targetClass eco:AgentCard ;
+  sh:nodeKind sh:IRI ;
+  sh:not [ sh:class eco:ServiceEndpoint ] ;
+  sh:property [ sh:path eco:describesAgent ; sh:minCount 1 ; sh:maxCount 1 ; sh:class eco:Agent ] ;
+  sh:property [ sh:path eco:documentURL ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:anyURI ; sh:pattern "^https://[^/?#@]+(/[^?#]*)?$" ] ;
+  sh:property [ sh:path dct:format ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+  sh:property [ sh:path dct:hasVersion ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+  sh:property [ sh:path eco:serviceURL ; sh:maxCount 0 ] .
+eco:DiscoverySessionShape a sh:NodeShape ; sh:targetClass eco:AgentSession ;
+  sh:nodeKind sh:IRI ;
+  sh:property [ sh:path eco:sessionOfAgent ; sh:minCount 1 ; sh:maxCount 1 ; sh:class eco:Agent ] .
+eco:DiscoveryA2AShape a sh:NodeShape ; sh:targetClass eco:A2AEndpoint ;
+  sh:property [ sh:path eco:serviceURL ; sh:minCount 1 ] ;
+  sh:property [ sh:path eco:transport ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ] ;
+  sh:property [ sh:path dct:hasVersion ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ] .
+
+# 0.4.0: a catalogued resource is described directly, with one access guide and
+# one description record saying which source revision and method version its
+# description was written from.
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+eco:ResourceShape a sh:NodeShape ; sh:targetClass eco:Bundle, eco:Connector ;
+  sh:property [ sh:path dct:identifier ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+  sh:property [ sh:path dct:abstract ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ] ;
+  sh:property [ sh:path dct:description ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ] ;
+  sh:property [ sh:path eco:hasAccessGuide ; sh:minCount 1 ; sh:maxCount 1 ; sh:class eco:AccessGuide ] ;
+  sh:property [ sh:path [ sh:inversePath foaf:primaryTopic ] ;
+    sh:qualifiedValueShape eco:DescriptionRecordShape ; sh:qualifiedMinCount 1 ] ;
+  sh:property [ sh:path [ sh:inversePath foaf:primaryTopic ] ;
+    sh:qualifiedValueShape [ sh:class dcat:CatalogRecord ] ; sh:qualifiedMaxCount 1 ] ;
+  sh:not [ sh:class eco:Agent ] ;
+  sh:message "A catalogued resource needs an identifier, a short and a full description, one access guide and one description record, and is not an agent." .
+# The record is a dcat:CatalogRecord whose foaf:primaryTopic is the resource. A
+# source is what the description was written from, at a stated revision. The
+# method is named and carries a version; it need not be published anywhere.
+eco:DescriptionRecordShape a sh:NodeShape ;
+  sh:class dcat:CatalogRecord ;
+  sh:property [ sh:path dct:source ; sh:minCount 1 ; sh:node eco:VersionedShape ] ;
+  sh:property [ sh:path dct:conformsTo ; sh:minCount 1 ; sh:maxCount 1 ; sh:node eco:VersionedShape ;
+    sh:property [ sh:path dct:title ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ] ] ;
+  sh:property [ sh:path dct:modified ; sh:minCount 1 ; sh:maxCount 1 ;
+    sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ] .
+eco:VersionedShape a sh:NodeShape ;
+  sh:property [ sh:path dct:hasVersion ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ] .
+eco:GuideShape a sh:NodeShape ; sh:targetClass eco:AccessGuide ;
+  sh:nodeKind sh:IRI ;
+  sh:property [ sh:path rdfs:label ; sh:minCount 1 ] ;
+  sh:property [ sh:path eco:documentURL ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:anyURI ; sh:pattern "^https://[^/?#@]+(/[^?#]*)?$" ] ;
+  sh:property [ sh:path dct:format ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+  sh:property [ sh:path dct:hasVersion ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] .
+eco:CapabilityAccessShape a sh:NodeShape ; sh:targetSubjectsOf eco:capabilityRequiresAccess ;
+  sh:class eco:Capability ;
+  sh:property [ sh:path eco:capabilityRequiresAccess ; sh:class eco:AccessRequirement ] .

@@ -17,11 +17,12 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
 
 <https://la3d-llm-agents.github.io/ns/eco> a owl:Ontology ;
-    owl:versionIRI <https://la3d-llm-agents.github.io/ns/versions/0.3.0/eco.ttl> ;
-    owl:versionInfo "0.3.0" ;
-    dct:modified "2026-09-25"^^xsd:date ;
+    owl:versionIRI <https://la3d-llm-agents.github.io/ns/versions/0.4.0/eco.ttl> ;
+    owl:versionInfo "0.4.0" ;
+    dct:modified "2026-12-17"^^xsd:date ;
     rdfs:label "Ecosystem structural upper ontology (eco)" ;
     rdfs:comment "A thin structural upper ontology composing PROV-O, DCAT and SKOS. Shape, not meaning." .
 
@@ -36,7 +37,7 @@ eco:Participant a owl:Class ;
 eco:Connector a owl:Class ;
     rdfs:subClassOf eco:Participant , dcat:DataService ;
     rdfs:label "Connector" ;
-    rdfs:comment "An agent wrapping an external source read-only (API or DB), declaring capabilities." .
+    rdfs:comment "A service wrapping an external source (API or DB), declaring capabilities." .
 
 eco:Bundle a owl:Class ;
     rdfs:subClassOf eco:Participant , dcat:Dataset ;
@@ -252,7 +253,7 @@ eco:accessMechanism a owl:ObjectProperty ;
 eco:accessTarget a owl:DatatypeProperty ;
     rdfs:domain eco:AccessRequirement ; rdfs:range xsd:string ;
     rdfs:label "access target" ;
-    rdfs:comment "Public host/database identifier identifying where the prerequisite applies. Never a password, token, key, connection secret or credential-bearing URL." .
+    rdfs:comment "Public identifier of where or to what the prerequisite applies: a host, database, repository or scope. A scope is a name, a URN or an https address without credentials, query or fragment. Never a password, token, key, connection secret or credential-bearing URL." .
 
 
 ########################################################################
@@ -316,3 +317,27 @@ eco:trustedIssuer owl:inverseOf eco:trustedForRequirement .
 eco:trustedForRequirement a owl:ObjectProperty ; rdfs:domain eco:CredentialIssuer ; rdfs:range eco:CredentialRequirement ; rdfs:label "trustedForRequirement" .
 
 eco:ontologyOf rdfs:subPropertyOf eco:semanticEntrypointOf .
+
+########################################################################
+## 0.4.0: access guides and per-capability access
+########################################################################
+
+eco:AccessGuide a owl:Class ;
+    rdfs:subClassOf foaf:Document ;
+    rdfs:label "Access guide" ;
+    rdfs:comment "The instructions returned by access_resource: how to connect to a resource and what each capability needs. Described by rdfs:label, eco:documentURL, dct:format and dct:hasVersion. It lives with the resource and may be readable only by those who already have access. It is not the resource, and reading it grants nothing." .
+
+eco:hasAccessGuide a owl:ObjectProperty ;
+    rdfs:domain eco:Participant ; rdfs:range eco:AccessGuide ;
+    rdfs:label "access guide" ;
+    rdfs:comment "The one primary access guide for this resource. Several resources may share a guide." .
+
+eco:capabilityRequiresAccess a owl:ObjectProperty ;
+    rdfs:domain eco:Capability ; rdfs:range eco:AccessRequirement ;
+    rdfs:label "capability requires access" ;
+    rdfs:comment "An advertised prerequisite for one capability, such as modify. A capability without one is not thereby open; openness is stated with eco:hasVisibility. The resource itself decides each request." .
+
+eco:OAuth a eco:AccessMechanism ; skos:inScheme eco:AccessMechanismScheme ;
+    skos:prefLabel "oauth" ; rdfs:label "OAuth access token" .
+eco:RepositoryPermission a eco:AccessMechanism ; skos:inScheme eco:AccessMechanismScheme ;
+    skos:prefLabel "repository-permission" ; rdfs:label "Git repository permission" .
